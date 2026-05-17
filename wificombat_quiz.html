@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>WifiCombat Academy — Web Development Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:   #1B2D4F;
+    --blue:   #2563EB;
+    --sky:    #38BDF8;
+    --green:  #16A34A;
+    --red:    #DC2626;
+    --yellow: #F59E0B;
+    --light:  #F0F6FF;
+    --white:  #FFFFFF;
+    --gray:   #94A3B8;
+    --border: #CBD5E1;
+    --text:   #1E293B;
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #EEF4FF;
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: var(--navy);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .topbar-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--sky);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .topbar-sep { width: 1px; height: 18px; background: rgba(255,255,255,0.2); }
+  .topbar-title {
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.65);
+    font-weight: 600;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--navy);
+    padding: 40px 24px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -2px; left: 0; right: 0;
+    height: 36px;
+    background: #EEF4FF;
+    clip-path: ellipse(55% 100% at 50% 100%);
+  }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(56,189,248,0.15);
+    border: 1px solid rgba(56,189,248,0.3);
+    color: var(--sky);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 900;
+    color: white;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  .hero h1 span { color: var(--sky); }
+  .hero p {
+    color: rgba(255,255,255,0.6);
+    font-size: 0.95rem;
+    font-weight: 600;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  /* ── QUIZ SELECTOR ── */
+  .selector {
+    max-width: 680px;
+    margin: 40px auto 0;
+    padding: 0 20px;
+  }
+  .selector-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gray);
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .selector-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .quiz-card {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .quiz-card:hover { border-color: var(--blue); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(37,99,235,0.12); }
+  .quiz-card.active { border-color: var(--blue); background: #EFF6FF; box-shadow: 0 8px 24px rgba(37,99,235,0.15); }
+  .quiz-card .qc-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--blue);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 6px;
+  }
+  .quiz-card .qc-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+  .quiz-card .qc-sub {
+    font-size: 0.78rem;
+    color: var(--gray);
+    font-weight: 600;
+  }
+  .quiz-card .qc-check {
+    position: absolute;
+    top: 12px; right: 12px;
+    width: 22px; height: 22px;
+    background: var(--blue);
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.75rem;
+  }
+  .quiz-card.active .qc-check { display: flex; }
+
+  /* ── MAIN CONTAINER ── */
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-wrap {
+    margin: 32px 0 24px;
+    display: none;
+  }
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .progress-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .progress-frac {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--blue);
+  }
+  .progress-bar {
+    height: 8px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--sky));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* ── START BTN ── */
+  .start-wrap {
+    text-align: center;
+    margin-top: 28px;
+    display: none;
+  }
+  .btn-start {
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 16px 40px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .btn-start:hover { background: #1D4ED8; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(37,99,235,0.3); }
+
+  /* ── QUESTION CARD ── */
+  .question-wrap { display: none; }
+  .question-card {
+    background: white;
+    border-radius: 20px;
+    padding: 32px;
+    border: 1.5px solid var(--border);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    margin-bottom: 16px;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .q-type-badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+  }
+  .badge-mc { background: #DBEAFE; color: var(--blue); }
+  .badge-tf { background: #FEF3C7; color: #92400E; }
+
+  .q-text {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+  /* Inline code in question text */
+  .q-text code {
+    background: #F1F5F9;
+    border: 1px solid #CBD5E1;
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.88em;
+    color: #1B2D4F;
+    font-weight: 700;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    background: white;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+    text-align: left;
+    width: 100%;
+  }
+  /* code inside options */
+  .option code {
+    background: rgba(0,0,0,0.06);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85em;
+    font-weight: 700;
+  }
+  .option:hover:not(:disabled) { border-color: var(--blue); background: #EFF6FF; }
+  .option:disabled { cursor: default; }
+  .option.selected-correct { border-color: var(--green); background: #F0FDF4; color: var(--green); }
+  .option.selected-wrong   { border-color: var(--red);   background: #FEF2F2; color: var(--red); }
+  .option.show-correct     { border-color: var(--green); background: #F0FDF4; color: var(--green); }
+
+  /* "Try again" shake on wrong */
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%     { transform: translateX(-6px); }
+    40%     { transform: translateX(6px); }
+    60%     { transform: translateX(-4px); }
+    80%     { transform: translateX(4px); }
+  }
+  .shake { animation: shake 0.4s ease; }
+
+  .opt-letter {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: #F1F5F9;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--navy);
+    flex-shrink: 0;
+    transition: all 0.18s;
+  }
+  .option.selected-correct .opt-letter { background: var(--green); color: white; }
+  .option.selected-wrong   .opt-letter { background: var(--red);   color: white; }
+  .option.show-correct     .opt-letter { background: var(--green); color: white; }
+
+  /* TF buttons */
+  .tf-wrap { display: flex; gap: 12px; }
+  .tf-btn {
+    flex: 1;
+    padding: 16px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    background: white;
+    transition: all 0.18s;
+    color: var(--text);
+  }
+  .tf-btn:hover:not(:disabled) { border-color: var(--blue); background: #EFF6FF; }
+  .tf-btn:disabled { cursor: default; }
+  .tf-btn.selected-correct { border-color: var(--green); background: #F0FDF4; color: var(--green); }
+  .tf-btn.selected-wrong   { border-color: var(--red);   background: #FEF2F2; color: var(--red); }
+  .tf-btn.show-correct     { border-color: var(--green); background: #F0FDF4; color: var(--green); }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    display: none;
+    line-height: 1.5;
+  }
+  .feedback.correct { background: #F0FDF4; color: var(--green); border-left: 4px solid var(--green); }
+  .feedback.wrong   { background: #FFF7ED; color: #92400E;      border-left: 4px solid var(--yellow); }
+
+  /* Retry hint shown when wrong */
+  .retry-hint {
+    margin-top: 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--blue);
+    text-align: center;
+    display: none;
+  }
+
+  /* Navigation row: Back + Next */
+  .nav-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .btn-back {
+    background: white;
+    color: var(--navy);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 15px 20px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: none;
+    white-space: nowrap;
+  }
+  .btn-back:hover { border-color: var(--navy); background: #F8FAFC; }
+  .btn-next {
+    flex: 1;
+    background: var(--navy);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: none;
+    transition: all 0.2s;
+  }
+  .btn-next:hover { background: var(--blue); }
+
+  /* ── RESULTS ── */
+  .results-wrap {
+    display: none;
+    text-align: center;
+    animation: slideIn 0.4s ease;
+  }
+  .score-ring {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 6px solid;
+    position: relative;
+  }
+  .score-ring.excellent { border-color: var(--green); background: #F0FDF4; }
+  .score-ring.good      { border-color: var(--blue);  background: #EFF6FF; }
+  .score-ring.try-again { border-color: var(--yellow); background: #FFFBEB; }
+  .score-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .score-ring.excellent .score-num { color: var(--green); }
+  .score-ring.good      .score-num { color: var(--blue); }
+  .score-ring.try-again .score-num { color: var(--yellow); }
+  .score-denom { font-size: 0.8rem; font-weight: 700; color: var(--gray); margin-top: 2px; }
+
+  .results-title {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .results-sub {
+    font-size: 0.92rem;
+    color: var(--gray);
+    font-weight: 600;
+    margin-bottom: 28px;
+  }
+
+  .review-list { text-align: left; margin-bottom: 24px; }
+  .review-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #F1F5F9;
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .review-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+  .btn-retry {
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 36px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    margin: 4px;
+    transition: all 0.2s;
+  }
+  .btn-retry:hover { background: #1D4ED8; }
+  .btn-switch {
+    background: white;
+    color: var(--navy);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 36px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    margin: 4px;
+    transition: all 0.2s;
+  }
+  .btn-switch:hover { border-color: var(--blue); color: var(--blue); }
+
+  @media (max-width: 500px) {
+    .selector-grid { grid-template-columns: 1fr; }
+    .question-card { padding: 22px 18px; }
+    .tf-wrap { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="topbar-logo">WifiCombat Academy</span>
+  <div class="topbar-sep"></div>
+  <span class="topbar-title">Web Development — Personal Profile Page</span>
+</div>
+
+<div class="hero">
+  <div class="hero-tag">Student Quiz</div>
+  <h1>Test Your <span>HTML</span> Knowledge</h1>
+  <p>Choose a quiz below, answer the questions, and see your score instantly.</p>
+</div>
+
+<div class="selector">
+  <div class="selector-label">Choose your quiz</div>
+  <div class="selector-grid">
+    <div class="quiz-card" id="card1" onclick="selectQuiz(1)">
+      <div class="qc-num">Quiz 1</div>
+      <div class="qc-title">Introduction to HTML</div>
+      <div class="qc-sub">10 questions · Lesson 1</div>
+      <div class="qc-check">✓</div>
+    </div>
+    <div class="quiz-card" id="card2" onclick="selectQuiz(2)">
+      <div class="qc-num">Quiz 2</div>
+      <div class="qc-title">Build Your Profile Page</div>
+      <div class="qc-sub">10 questions · Lesson 2</div>
+      <div class="qc-check">✓</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="start-wrap" id="startWrap">
+    <button class="btn-start" onclick="startQuiz()">Start Quiz →</button>
+  </div>
+
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-top">
+      <span class="progress-label" id="progressLabel">Question 1 of 10</span>
+      <span class="progress-frac" id="progressFrac">0 / 10</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <div class="question-wrap" id="questionWrap"></div>
+  <div class="results-wrap" id="resultsWrap"></div>
+</div>
+
+<script>
+// Helper: escape HTML entities so tags like <h1> show as text, not invisible HTML
+function esc(str) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// Helper: wrap tag-like tokens in <code> for nice display
+function fmtText(str) {
+  // Wrap anything that looks like an HTML tag in <code>
+  return esc(str).replace(/(&lt;\/?[a-zA-Z][^&]*&gt;)/g, '<code>$1</code>');
+}
+
+const QUIZZES = {
+  1: {
+    title: "Quiz 1 — Introduction to HTML",
+    questions: [
+      {
+        type: "mc",
+        text: "What does HTML stand for?",
+        options: ["HyperText Markup Language", "High Tech Machine Language", "HyperText Making Layout", "Hyper Transfer Markup Link"],
+        answer: 0,
+        explain: "HTML stands for HyperText Markup Language — the language used to build all web pages."
+      },
+      {
+        type: "mc",
+        text: "Which tag is used to create the BIGGEST heading on a webpage?",
+        options: ["<head>", "<h6>", "<h1>", "<title>"],
+        answer: 2,
+        explain: "<h1> creates the biggest heading. The lower the number, the bigger the heading."
+      },
+      {
+        type: "mc",
+        text: "What program do you use to VIEW an HTML file?",
+        options: ["Notepad", "A web browser like Chrome", "Microsoft Word", "Calculator"],
+        answer: 1,
+        explain: "You view HTML files in a web browser like Chrome or Firefox — not in Notepad or Word."
+      },
+      {
+        type: "mc",
+        text: "What goes inside the <title> tag?",
+        options: ["The main heading of the page", "The background colour", "The name shown on the browser tab", "A list of items"],
+        answer: 2,
+        explain: "The <title> tag sets the name you see on the tab at the top of your browser window."
+      },
+      {
+        type: "mc",
+        text: "Which of the following is a correct CLOSING tag?",
+        options: ["<p>", "</p>", "<p/>", "{/p}"],
+        answer: 1,
+        explain: "A closing tag always has a forward slash — like </p>. That is how the browser knows the instruction has ended."
+      },
+      {
+        type: "mc",
+        text: "Where does all the VISIBLE content of a webpage go?",
+        options: ["Inside the <head> tag", "Inside the <html> tag only", "Inside the <body> tag", "Inside the <title> tag"],
+        answer: 2,
+        explain: "Everything you want people to SEE on the page goes inside the <body> tag."
+      },
+      {
+        type: "mc",
+        text: "What does the <p> tag create?",
+        options: ["A picture", "A paragraph of text", "A big heading", "A page break"],
+        answer: 1,
+        explain: "<p> stands for paragraph. It is used to write normal body text on a webpage."
+      },
+      {
+        type: "tf",
+        text: "HTML tags always need both an opening tag AND a closing tag.",
+        answer: false,
+        explain: "FALSE — Some tags like <hr> and <img> do not need a closing tag. They stand alone."
+      },
+      {
+        type: "tf",
+        text: "The <head> section contains information that is NOT visible on the webpage itself.",
+        answer: true,
+        explain: "TRUE — The <head> section holds settings like the page title, but none of it appears on the visible page."
+      },
+      {
+        type: "tf",
+        text: "You need to buy special expensive software to write HTML code.",
+        answer: false,
+        explain: "FALSE — You can write HTML in free programs like Notepad (Windows) or TextEdit (Mac). No cost at all."
+      }
+    ]
+  },
+  2: {
+    title: "Quiz 2 — Build Your Profile Page",
+    questions: [
+      {
+        type: "mc",
+        text: "Which tag is used to create a bullet point list?",
+        options: ["<list>", "<ol>", "<ul>", "<li>"],
+        answer: 2,
+        explain: "<ul> stands for unordered list — it creates a bullet point list. Each item inside it uses <li>."
+      },
+      {
+        type: "mc",
+        text: "What tag do you use for EACH item inside a list?",
+        options: ["<item>", "<li>", "<p>", "<ul>"],
+        answer: 1,
+        explain: "<li> stands for list item. Every single item inside your <ul> list needs its own <li> tag."
+      },
+      {
+        type: "mc",
+        text: "Which tag creates a clickable link to another website?",
+        options: ["<link>", "<url>", "<href>", "<a>"],
+        answer: 3,
+        explain: "The <a> tag creates a hyperlink. You put the web address in the href attribute — like: <a href='https://youtube.com'>YouTube</a>"
+      },
+      {
+        type: "mc",
+        text: "Which tag is used to display an image on a webpage?",
+        options: ["<picture>", "<img>", "<photo>", "<image>"],
+        answer: 1,
+        explain: "<img> is the image tag. You tell it which file to show using the src attribute — like: <img src='photo.jpg' width='150'>"
+      },
+      {
+        type: "mc",
+        text: "Where do you write CSS styles inside an HTML document?",
+        options: ["Inside the <body> tag", "In a separate notebook", "Inside a <style> tag in the <head> section", "After </html>"],
+        answer: 2,
+        explain: "CSS styles go inside a <style> tag, which lives inside the <head> section of your HTML page."
+      },
+      {
+        type: "mc",
+        text: "Which CSS property changes the background colour of a page?",
+        options: ["text-color", "background-color", "page-color", "fill-color"],
+        answer: 1,
+        explain: "background-color is the correct CSS property. For example: body { background-color: lightblue; }"
+      },
+      {
+        type: "mc",
+        text: "What does the <hr> tag do?",
+        options: ["Makes text very large", "Draws a horizontal line on the page", "Creates a hyperlink", "Adds a header section"],
+        answer: 1,
+        explain: "<hr> draws a horizontal line across the page. It is great for separating sections. It does not need a closing tag."
+      },
+      {
+        type: "tf",
+        text: "The <img> tag requires a closing tag like </img> to work correctly.",
+        answer: false,
+        explain: "FALSE — <img> is a self-closing tag. It does not need </img>. It stands alone, just like <hr>."
+      },
+      {
+        type: "tf",
+        text: "CSS is used to change the appearance of an HTML page, such as colours and fonts.",
+        answer: true,
+        explain: "TRUE — CSS (Cascading Style Sheets) controls how your page looks. You write it inside a <style> block in the <head>."
+      },
+      {
+        type: "tf",
+        text: "You need an internet connection to open and view an HTML file saved on your own computer.",
+        answer: false,
+        explain: "FALSE — HTML files open directly in your browser without any internet. Just drag the file into Chrome and it works."
+      }
+    ]
+  }
+};
+
+let currentQuiz   = null;
+let currentIndex  = 0;
+let score         = 0;
+// Per-question state: null = unanswered, true = correct, false = wrong (but still answerable)
+let questionState = [];  // array of { answered: bool, correct: bool, userChoice: any }
+
+function selectQuiz(n) {
+  currentQuiz = n;
+  document.querySelectorAll('.quiz-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('card' + n).classList.add('active');
+  document.getElementById('startWrap').style.display = 'block';
+  document.getElementById('questionWrap').style.display = 'none';
+  document.getElementById('resultsWrap').style.display  = 'none';
+  document.getElementById('progressWrap').style.display = 'none';
+}
+
+function startQuiz() {
+  currentIndex = 0;
+  score        = 0;
+  const total = QUIZZES[currentQuiz].questions.length;
+  questionState = Array.from({ length: total }, () => ({ answered: false, correct: false, userChoice: null }));
+
+  document.getElementById('startWrap').style.display    = 'none';
+  document.getElementById('progressWrap').style.display = 'block';
+  document.getElementById('questionWrap').style.display = 'block';
+  document.getElementById('resultsWrap').style.display  = 'none';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const quiz  = QUIZZES[currentQuiz];
+  const q     = quiz.questions[currentIndex];
+  const total = quiz.questions.length;
+  const state = questionState[currentIndex];
+
+  // Progress bar
+  document.getElementById('progressLabel').textContent = `Question ${currentIndex + 1} of ${total}`;
+  document.getElementById('progressFrac').textContent  = `${score} / ${total}`;
+  document.getElementById('progressFill').style.width  = `${((currentIndex) / total) * 100}%`;
+
+  const isAnsweredCorrectly = state.answered && state.correct;
+
+  let html = `
+    <div class="question-card">
+      <span class="q-type-badge ${q.type === 'mc' ? 'badge-mc' : 'badge-tf'}">
+        ${q.type === 'mc' ? 'Multiple Choice' : 'True or False'}
+      </span>
+      <div class="q-text">${currentIndex + 1}. ${fmtText(q.text)}</div>
+  `;
+
+  if (q.type === 'mc') {
+    const letters = ['A','B','C','D'];
+    html += `<div class="options">`;
+    q.options.forEach((opt, i) => {
+      let cls = '';
+      let disabled = '';
+      if (isAnsweredCorrectly) {
+        // Locked — show result
+        disabled = 'disabled';
+        if (i === q.answer) cls = 'show-correct';
+        if (i === state.userChoice && state.userChoice !== q.answer) cls = 'selected-wrong';
+      } else if (state.answered && !state.correct) {
+        // Wrong but retryable — clear previous highlight, keep enabled
+        // Show a subtle hint on the wrong choice they made
+        if (i === state.userChoice) cls = 'selected-wrong';
+      }
+      html += `
+        <button class="option ${cls}" id="opt${i}" ${disabled} onclick="answerMC(${i})">
+          <span class="opt-letter">${letters[i]}</span>
+          ${fmtText(opt)}
+        </button>`;
+    });
+    html += `</div>`;
+  } else {
+    // True / False
+    let trueClass = '', falseClass = '', tDis = '', fDis = '';
+    if (isAnsweredCorrectly) {
+      tDis = fDis = 'disabled';
+      if (q.answer === true)  trueClass  = 'show-correct';
+      if (q.answer === false) falseClass = 'show-correct';
+      if (state.userChoice === true  && state.userChoice !== q.answer) trueClass  = 'selected-wrong';
+      if (state.userChoice === false && state.userChoice !== q.answer) falseClass = 'selected-wrong';
+    } else if (state.answered && !state.correct) {
+      if (state.userChoice === true)  trueClass  = 'selected-wrong';
+      if (state.userChoice === false) falseClass = 'selected-wrong';
+    }
+    html += `
+      <div class="tf-wrap">
+        <button class="tf-btn ${trueClass}"  id="optTrue"  ${tDis} onclick="answerTF(true)">✓ &nbsp; TRUE</button>
+        <button class="tf-btn ${falseClass}" id="optFalse" ${fDis} onclick="answerTF(false)">✗ &nbsp; FALSE</button>
+      </div>`;
+  }
+
+  // Feedback if already answered
+  let feedbackHTML = '';
+  if (state.answered) {
+    const fbClass  = state.correct ? 'correct' : 'wrong';
+    const fbPrefix = state.correct ? '✓ Correct! — ' : '✗ Not quite — try again! ';
+    const fbText   = state.correct ? fmtText(q.explain) : '';
+    feedbackHTML = `<div class="feedback ${fbClass}" style="display:block;">${fbPrefix}${fbText}</div>`;
+    if (!state.correct) {
+      feedbackHTML += `<div class="retry-hint" style="display:block;">👆 Pick a different answer above</div>`;
+    }
+  }
+
+  html += feedbackHTML;
+  html += `</div>`; // close question-card
+
+  // Nav row
+  const showBack = currentIndex > 0;
+  const showNext = isAnsweredCorrectly;
+  const nextLabel = currentIndex + 1 < total ? 'Next Question →' : 'See My Score →';
+
+  html += `
+    <div class="nav-row">
+      <button class="btn-back" id="btnBack" style="display:${showBack ? 'block' : 'none'};" onclick="goBack()">← Back</button>
+      <button class="btn-next" id="btnNext" style="display:${showNext ? 'block' : 'none'};" onclick="nextQuestion()">${nextLabel}</button>
+    </div>`;
+
+  document.getElementById('questionWrap').innerHTML = html;
+}
+
+function answerMC(chosen) {
+  const q     = QUIZZES[currentQuiz].questions[currentIndex];
+  const state = questionState[currentIndex];
+
+  // If already answered correctly, ignore
+  if (state.answered && state.correct) return;
+
+  const isCorrect = chosen === q.answer;
+  const wasCorrectBefore = state.correct;
+
+  // Update score: only add if not previously correct
+  if (isCorrect && !wasCorrectBefore) score++;
+
+  state.answered  = true;
+  state.correct   = isCorrect;
+  state.userChoice = chosen;
+
+  // Update progress display
+  document.getElementById('progressFrac').textContent = `${score} / ${QUIZZES[currentQuiz].questions.length}`;
+
+  // Re-render to reflect new state
+  renderQuestion();
+
+  // Shake effect if wrong
+  if (!isCorrect) {
+    const btn = document.getElementById('opt' + chosen);
+    if (btn) { btn.classList.add('shake'); setTimeout(() => btn.classList.remove('shake'), 400); }
+  }
+}
+
+function answerTF(chosen) {
+  const q     = QUIZZES[currentQuiz].questions[currentIndex];
+  const state = questionState[currentIndex];
+
+  if (state.answered && state.correct) return;
+
+  const isCorrect = chosen === q.answer;
+  const wasCorrectBefore = state.correct;
+
+  if (isCorrect && !wasCorrectBefore) score++;
+
+  state.answered   = true;
+  state.correct    = isCorrect;
+  state.userChoice = chosen;
+
+  document.getElementById('progressFrac').textContent = `${score} / ${QUIZZES[currentQuiz].questions.length}`;
+
+  renderQuestion();
+
+  if (!isCorrect) {
+    const btn = document.getElementById(chosen ? 'optTrue' : 'optFalse');
+    if (btn) { btn.classList.add('shake'); setTimeout(() => btn.classList.remove('shake'), 400); }
+  }
+}
+
+function nextQuestion() {
+  currentIndex++;
+  const total = QUIZZES[currentQuiz].questions.length;
+  if (currentIndex < total) {
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function goBack() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    renderQuestion();
+  }
+}
+
+function showResults() {
+  const total = QUIZZES[currentQuiz].questions.length;
+  const pct   = Math.round((score / total) * 100);
+
+  document.getElementById('questionWrap').style.display = 'none';
+  document.getElementById('progressWrap').style.display = 'none';
+
+  let ringClass, title, sub;
+  if (pct >= 80) {
+    ringClass = 'excellent';
+    title = '🎉 Excellent Work!';
+    sub   = 'You have a strong understanding of HTML. Well done!';
+  } else if (pct >= 60) {
+    ringClass = 'good';
+    title = '👍 Good Job!';
+    sub   = 'You are getting there! Review the questions you missed and try again.';
+  } else {
+    ringClass = 'try-again';
+    title = '📚 Keep Practising!';
+    sub   = 'Review your lesson notes and try the quiz again — you will improve!';
+  }
+
+  let reviewHTML = questionState.map((s, i) => {
+    const q = QUIZZES[currentQuiz].questions[i];
+    return `<div class="review-item">
+      <span class="review-icon">${s.correct ? '✅' : '❌'}</span>
+      <span>${fmtText(q.text)}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('resultsWrap').innerHTML = `
+    <div style="margin-top:32px;">
+      <div class="score-ring ${ringClass}">
+        <div class="score-num">${score}/${total}</div>
+        <div class="score-denom">${pct}%</div>
+      </div>
+      <h2 class="results-title">${title}</h2>
+      <p class="results-sub">${sub}</p>
+      <div class="review-list">${reviewHTML}</div>
+      <div>
+        <button class="btn-retry" onclick="startQuiz()">Try Again</button>
+        <button class="btn-switch" onclick="switchQuiz()">Switch Quiz</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('resultsWrap').style.display = 'block';
+}
+
+function switchQuiz() {
+  document.getElementById('resultsWrap').style.display  = 'none';
+  document.getElementById('questionWrap').style.display = 'none';
+  document.getElementById('progressWrap').style.display = 'none';
+  document.getElementById('startWrap').style.display    = 'none';
+  document.querySelectorAll('.quiz-card').forEach(c => c.classList.remove('active'));
+  currentQuiz = null;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
